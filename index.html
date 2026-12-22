@@ -1891,18 +1891,6 @@
   <!-- Non-interactive Accent Ripple Overlay -->
   <div id="bg-accent-ripple" aria-hidden="true"></div>
 
-  <!-- 2-Second Splash Screen -->
-  <div id="splash-screen" role="presentation">
-    <svg class="splash-logo" viewBox="0 0 420 116" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="KINETA">
-      <circle class="logo-ring" cx="58" cy="58" r="40" stroke-width="2.2" opacity="0.72" />
-      <path class="logo-arc" d="M24,36 A42,42 0 0,1 86,26" stroke-width="2.2" />
-      <path class="logo-arc" d="M92,80 A42,42 0 0,1 30,90" stroke-width="2.2" />
-      <polygon class="logo-bolt" points="63,28 38,63 56,63 51,88 78,52 59,52" />
-      <text x="118" y="75" text-anchor="start" fill="#FFFFFF" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="52" font-weight="700" letter-spacing="10">KINETA</text>
-      <circle cx="394" cy="68" r="5" fill="var(--accent)" />
-    </svg>
-  </div>
-
   <!-- Top-Right Translucent Settings Bubble -->
   <button id="settingsBtn" type="button" class="settings-fab" aria-label="Open Settings">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -3164,7 +3152,6 @@
           card.appendChild(starBtn);
         }
 
-        card.appendChild(handle);
         wrap.appendChild(card);
         return wrap;
       }
@@ -3667,12 +3654,6 @@
       updateWorkingOnButton();
       renderTasks();
       syncFullscreenIcons();
-
-      // Dismiss splash screen
-      setTimeout(function () {
-        const splash = document.getElementById("splash-screen");
-        if (splash) splash.classList.add("is-done");
-      }, 1600);
 
       // Keep the quick-add bar above the mobile on-screen keyboard
       function syncKeyboardOffset() {
