@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en" data-tone="dark">
 <head>
@@ -127,13 +128,11 @@
     .splash-logo {
       position: relative;
       z-index: 2;
-      width: min(84vw, 410px);
+      width: min(82vw, 360px);
       height: auto;
       display: block;
-      overflow: visible;
       animation: none !important;
       transform: none !important;
-      filter: drop-shadow(0 14px 36px rgba(56, 189, 248, 0.28));
     }
 
     .splash-logo *,
@@ -143,73 +142,23 @@
       transition: none !important;
     }
 
-    .splash-logo .logo-ring {
-      stroke: url(#kinetaFlowGrad);
-      stroke-dasharray: 28 12;
-      stroke-linecap: round;
-      transform-origin: 58px 58px;
-      transform-box: fill-box;
-    }
-
-    .splash-logo .logo-halo {
-      fill: url(#kinetaHaloGrad);
+    .splash-logo .logo-mark {
+      fill: url(#kinetaSimpleGrad);
     }
 
     .splash-logo .logo-bolt {
-      fill: url(#kinetaBoltGrad);
-      transform-origin: 58px 58px;
-      transform-box: fill-box;
-    }
-
-    .splash-logo .logo-arc {
-      stroke: url(#kinetaFlowGrad);
-      stroke-linecap: round;
-      opacity: 0.92;
-    }
-
-    .splash-logo .logo-chevron-outer {
-      fill: none;
-      stroke: url(#kinetaFlowGrad);
-      stroke-width: 4.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .splash-logo .logo-chevron-inner {
-      fill: none;
-      stroke: url(#kinetaBoltGrad);
-      stroke-width: 3.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      opacity: 0.85;
-    }
-
-    .splash-logo .logo-ribbon {
-      fill: none;
-      stroke: url(#kinetaFlowGrad);
-      stroke-width: 3.2;
-      stroke-linecap: round;
-      stroke-dasharray: 180;
-      stroke-dashoffset: 40;
+      fill: #ffffff;
     }
 
     .splash-logo .logo-wordmark {
-      fill: url(#kinetaWordGrad);
+      fill: #f8fafc;
       font-family: "Inter", "Segoe UI Variable", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     @media (prefers-reduced-motion: reduce) {
       #splash-screen::before,
       #splash-screen::after,
-      .splash-logo,
-      .splash-logo .logo-ring,
-      .splash-logo .logo-halo,
-      .splash-logo .logo-bolt,
-      .splash-logo .logo-chevron-outer,
-      .splash-logo .logo-chevron-inner,
-      .splash-logo .logo-ribbon,
-      .splash-logo .logo-facets,
-      .splash-logo .logo-orbit {
+      .splash-logo {
         animation: none !important;
       }
     }
@@ -607,14 +556,6 @@
     .task-check.priority-medium { border-color: #f59e0b; }
     .task-check.priority-high { border-color: var(--danger); }
 
-
-
-
-
-
-
-
-    
     .task-body {
       flex: 1 1 auto;
       min-width: 0;
@@ -664,6 +605,17 @@
       background: var(--bg-input);
     }
 
+
+
+
+
+
+
+
+
+
+    
+
     .task-star-btn {
       width: 30px;
       height: 30px;
@@ -710,6 +662,9 @@
       flex-shrink: 0;
     }
 
+
+
+    
     .empty-state {
       text-align: center;
       padding: 36px 20px;
@@ -865,6 +820,52 @@
       gap: 14px;
       padding-top: calc(18px + env(safe-area-inset-top, 0px));
       padding-bottom: 28px;
+    }
+
+    #archive-page {
+      padding-top: calc(18px + env(safe-area-inset-top, 0px));
+    }
+
+    #archive-page .drawer-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    #archive-page .drawer-header .flex-row {
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+
+    #clearArchiveBtn {
+      margin-left: auto;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .archive-back-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+      transition: background 140ms ease, transform 120ms ease;
+    }
+
+    .archive-back-btn:hover {
+      background: var(--bg-input);
+    }
+
+    .archive-back-btn:active {
+      transform: scale(0.94);
     }
 
     .glass-card {
@@ -1596,8 +1597,78 @@
       background-position: center;
       background-color: #020617;
     }
+    #app-bg-layer.is-aurora-animated {
+      background-size: 115% 115%;
+      animation: auroraDrift 22s ease-in-out infinite alternate;
+    }
+    @keyframes auroraDrift {
+      from { background-position: 20% 35%; }
+      to   { background-position: 80% 65%; }
+    }
+    #app-bg-layer.is-obsidian-animated {
+      background-image: linear-gradient(125deg, #020617, #1e1b4b, #065f46, #1d4ed8);
+      background-size: 300% 300%;
+      animation: obsidianShift 18s ease-in-out infinite alternate;
+    }
+    @keyframes obsidianShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    #app-bg-layer.is-starry-animated {
+      background-color: #050814;
+      background-size: 360px 360px;
+      background-repeat: repeat;
+      animation: starryDrift 60s linear infinite;
+    }
+    @keyframes starryDrift {
+      from { background-position: 0 0; }
+      to   { background-position: 360px 360px; }
+    }
+    #app-bg-layer.is-prism-animated {
+      background-color: #f1f5f9;
+      background-size: 320px 320px;
+      background-repeat: repeat;
+      animation: prismDrift 36s linear infinite;
+    }
+    @keyframes prismDrift {
+      from { background-position: 0 0; }
+      to   { background-position: 320px 320px; }
+    }
     #app-bg-gamer-grid {
       z-index: 1;
+      top: 66.25%;
+      height: 33.75%;
+      overflow: hidden;
+    }
+    #app-bg-gamer-grid svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .gamer-grid-line {
+      transform-box: fill-box;
+      transform-origin: center top;
+      animation: gamerGridMove 2.5s linear infinite;
+    }
+    @keyframes gamerGridMove {
+      0%   { transform: translateY(0) scaleY(0.25); opacity: 0; }
+      15%  { opacity: 0.9; }
+      100% { transform: translateY(270px) scaleY(1.2); opacity: 0.95; }
+    }
+    #app-bg-clouds {
+      z-index: 2;
+      overflow: hidden;
+    }
+    #app-bg-mountains {
+      z-index: 3;
+      top: auto;
+      height: 320px;
+    }
+    #app-bg-mountains svg {
+      display: block;
+      width: 100%;
+      height: 100%;
     }
     #app-bg-clouds {
       z-index: 2;
@@ -1669,7 +1740,7 @@
       z-index: 55;
       flex: none;
       border: 1px solid var(--hairline-strong);
-      transition: bottom 160ms ease, margin-bottom 160ms ease;
+      transition: none;
     }
     #today-page {
       padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
@@ -1758,35 +1829,9 @@
 
   <!-- Splash Screen -->
   <div id="splash-screen" role="status" aria-label="Loading KINETA" style="opacity:1;visibility:visible;">
-    <svg class="splash-logo" viewBox="0 0 320 116" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <defs>
-        <linearGradient id="kinetaFlowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#38bdf8" />
-          <stop offset="55%" stop-color="#818cf8" />
-          <stop offset="100%" stop-color="#e879f9" />
-        </linearGradient>
-        <linearGradient id="kinetaBoltGrad" x1="25%" y1="10%" x2="80%" y2="95%">
-          <stop offset="0%" stop-color="#ffffff" />
-          <stop offset="48%" stop-color="#7dd3fc" />
-          <stop offset="100%" stop-color="#f0abfc" />
-        </linearGradient>
-        <radialGradient id="kinetaHaloGrad" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45" />
-          <stop offset="55%" stop-color="#c084fc" stop-opacity="0.16" />
-          <stop offset="100%" stop-color="#020617" stop-opacity="0" />
-        </radialGradient>
-        <linearGradient id="kinetaWordGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#ffffff" />
-          <stop offset="52%" stop-color="#e0f2fe" />
-          <stop offset="100%" stop-color="#fae8ff" />
-        </linearGradient>
-      </defs>
-      <circle class="logo-halo" cx="58" cy="58" r="56" />
-      <path class="logo-chevron-outer" d="M26,28 L12,58 L26,88" />
-      <path class="logo-chevron-inner" d="M36,36 L25,58 L36,80" />
-      <polygon class="logo-bolt" points="64,26 42,61 57,61 52,90 77,54 62,54" />
-      <path class="logo-ribbon" d="M16,98 C66,110 135,88 215,96 C265,101 298,94 312,88" />
-      <text class="logo-wordmark" x="112" y="72" font-family="Inter, 'Segoe UI Variable', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="0.09em">KINETA</text>
+    <svg class="splash-logo" viewBox="0 0 280 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <polygon points="106,46 124,31 140,41 157,26 175,46" fill="#f8fafc" />
+      <text class="logo-wordmark" x="140" y="76" text-anchor="middle" font-family="Inter, 'Segoe UI Variable', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="34" font-weight="700" letter-spacing="0.14em">KINETA</text>
     </svg>
   </div>
 
@@ -1961,14 +2006,15 @@
   <section id="archive-page" class="app-page routine-page is-hidden" aria-label="Archive">
     <div class="drawer-header">
       <div class="flex-row">
+        <button id="archiveBackBtn" type="button" class="archive-back-btn" aria-label="Back to Today" title="Back">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
         <h2 id="archiveTitle" class="drawer-title">Archive (0)</h2>
-        <button id="clearArchiveBtn" type="button" class="pill-btn pill-btn-sm pill-btn-danger">Clear all</button>
-        <div id="clearArchiveConfirmWrap" class="flex-row is-hidden" aria-live="polite">
-          <span class="meta-badge">Are you sure?</span>
-          <button id="confirmClearArchiveBtn" type="button" class="pill-btn pill-btn-sm pill-btn-danger">Yes, clear</button>
-          <button id="cancelClearArchiveBtn" type="button" class="pill-btn pill-btn-sm">Cancel</button>
-        </div>
       </div>
+      <button id="clearArchiveBtn" type="button" class="pill-btn pill-btn-sm pill-btn-danger">Clear all</button>
     </div>
 
     <div class="glass-card">
@@ -3071,6 +3117,7 @@
           card.appendChild(starBtn);
         }
 
+        card.appendChild(handle);
         wrap.appendChild(card);
         return wrap;
       }
@@ -3136,7 +3183,6 @@
       function renderArchive() {
         const list = document.getElementById("archiveList");
         const clearBtn = document.getElementById("clearArchiveBtn");
-        const confirmWrap = document.getElementById("clearArchiveConfirmWrap");
         if (!list) return;
         list.innerHTML = "";
         const completedTasks = tasks.filter(function (t) { return t.completed; });
@@ -3144,10 +3190,8 @@
           isClearArchiveConfirming = false;
         }
         if (clearBtn) {
-          clearBtn.classList.toggle("is-hidden", completedTasks.length === 0 || isClearArchiveConfirming);
-        }
-        if (confirmWrap) {
-          confirmWrap.classList.toggle("is-hidden", completedTasks.length === 0 || !isClearArchiveConfirming);
+          clearBtn.classList.toggle("is-hidden", completedTasks.length === 0);
+          clearBtn.textContent = isClearArchiveConfirming ? "Are you sure?" : "Clear all";
         }
         if (completedTasks.length === 0) {
           const empty = document.createElement("div");
@@ -3209,6 +3253,8 @@
         document.getElementById("archive-page").classList.add("is-hidden");
         document.getElementById("today-page").classList.add("is-hidden");
         document.getElementById("routine-page").classList.remove("is-hidden");
+        const topActions = document.querySelector(".top-actions-fab");
+        if (topActions) topActions.classList.remove("is-hidden");
         setArchiveTopIcon(false);
         populateRoutineCalendar();
         renderRoutines();
@@ -3218,6 +3264,8 @@
         document.getElementById("routine-page").classList.add("is-hidden");
         document.getElementById("archive-page").classList.add("is-hidden");
         document.getElementById("today-page").classList.remove("is-hidden");
+        const topActions = document.querySelector(".top-actions-fab");
+        if (topActions) topActions.classList.remove("is-hidden");
         setArchiveTopIcon(false);
       }
 
@@ -3227,6 +3275,8 @@
         document.getElementById("routine-page").classList.add("is-hidden");
         document.getElementById("today-page").classList.add("is-hidden");
         document.getElementById("archive-page").classList.remove("is-hidden");
+        const topActions = document.querySelector(".top-actions-fab");
+        if (topActions) topActions.classList.add("is-hidden");
         isClearArchiveConfirming = false;
         setArchiveTopIcon(true);
         renderArchive();
@@ -3237,6 +3287,8 @@
         document.getElementById("archive-page").classList.add("is-hidden");
         document.getElementById("routine-page").classList.add("is-hidden");
         document.getElementById("today-page").classList.remove("is-hidden");
+        const topActions = document.querySelector(".top-actions-fab");
+        if (topActions) topActions.classList.remove("is-hidden");
         setArchiveTopIcon(false);
       }
 
@@ -3458,6 +3510,7 @@
 
       on("quickAddBtn", "click", openRoutinePage);
       on("routineBackBtn", "click", closeRoutinePage);
+      on("archiveBackBtn", "click", closeArchivePage);
       on("openRoutinesFromSettingsBtn", "click", openRoutinePage);
       on("drawerOpenRoutinesBtn", "click", openRoutinePage);
       on("archiveTopBtn", "click", function () {
@@ -3473,14 +3526,11 @@
       });
       on("clearArchiveBtn", "click", function () {
         if (!tasks.some(function (t) { return t.completed; })) return;
-        isClearArchiveConfirming = true;
-        renderArchive();
-      });
-      on("cancelClearArchiveBtn", "click", function () {
-        isClearArchiveConfirming = false;
-        renderArchive();
-      });
-      on("confirmClearArchiveBtn", "click", function () {
+        if (!isClearArchiveConfirming) {
+          isClearArchiveConfirming = true;
+          renderArchive();
+          return;
+        }
         tasks = tasks.filter(function (t) { return !t.completed; });
         isClearArchiveConfirming = false;
         saveTasks();
@@ -3712,17 +3762,18 @@
         setTimeout(dismissSplash, 1600);
       }
 
-      // Keep the quick-add bar above the mobile on-screen keyboard
+      // Keep the quick-add bar fixed flush to the top of the mobile on-screen keyboard
       function syncKeyboardOffset() {
         const bar = document.getElementById("quickAddForm");
         const page = document.getElementById("today-page");
         if (!bar || !window.visualViewport) return;
         const vv = window.visualViewport;
-        const keyboardHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-        if (keyboardHeight > 80) {
-          bar.style.bottom = keyboardHeight + "px";
-          bar.style.marginBottom = "10px";
-          if (page) page.style.paddingBottom = (keyboardHeight + 90) + "px";
+        // Calculate distance from the bottom of the layout viewport to the bottom of the visual viewport
+        const keyboardHeight = Math.max(0, document.documentElement.clientHeight - (vv.height + vv.offsetTop));
+        if (keyboardHeight > 60) {
+          bar.style.bottom = Math.round(keyboardHeight) + "px";
+          bar.style.marginBottom = "0px";
+          if (page) page.style.paddingBottom = (Math.round(keyboardHeight) + bar.offsetHeight + 12) + "px";
         } else {
           bar.style.bottom = "0px";
           bar.style.marginBottom = "";
@@ -3736,7 +3787,8 @@
       const quickAddInputEl = document.getElementById("quickAddInput");
       if (quickAddInputEl) {
         quickAddInputEl.addEventListener("focus", function () {
-          setTimeout(syncKeyboardOffset, 220);
+          setTimeout(syncKeyboardOffset, 100);
+          setTimeout(syncKeyboardOffset, 300);
         });
         quickAddInputEl.addEventListener("blur", function () {
           setTimeout(syncKeyboardOffset, 150);
@@ -3757,3 +3809,4 @@
   </script>
 </body>
 </html>
+```
