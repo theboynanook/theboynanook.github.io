@@ -1,4 +1,3 @@
-// Minimal service worker required for PWA installability & PWABuilder
 self.addEventListener("install", (event) => {
   self.skipWaiting();
 });
