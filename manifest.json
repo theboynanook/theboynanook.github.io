@@ -1,7 +1,7 @@
 {
-"name": "KINETA",
-"short_name": "KINETA",
-"description": "Fast, focused daily task and routine tracker.",
+"name": "ONYX",
+"short_name": "ONYX",
+"description": "Robust inventory lookup system.",
 "start_url": "./index.html",
 "scope": "./",
 "display": "standalone",
