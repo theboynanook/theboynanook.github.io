@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#020617" />
+  <link rel="manifest" href="manifest.json" />
   <title>KINETA</title>
   <style>
     /* =====================================================================
@@ -3700,6 +3702,13 @@
         });
         quickAddInputEl.addEventListener("blur", function () {
           setTimeout(syncKeyboardOffset, 150);
+        });
+      }
+
+      // Register service worker for PWA / PWABuilder support (outside GAS)
+      if (!isGasEnv && "serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js").catch(function () {});
         });
       }
     })();
