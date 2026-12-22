@@ -7420,10 +7420,10 @@
       // (Moved to dedicated script tag below for reliable scanner detection)
     })();
   </script>
-  <script>
-    if (typeof navigator.serviceWorker !== 'undefined' && /^https?:$/.test(location.protocol)) {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
-    }
-  </script>
+<script>
+  if (typeof navigator.serviceWorker !== 'undefined') {
+    navigator.serviceWorker.register('sw.js')
+  }
+</script>
 </body>
 </html>
