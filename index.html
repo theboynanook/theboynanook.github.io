@@ -457,11 +457,18 @@
     }
 
     /* Top-right translucent circular Settings bubble (NOT solid accent) */
-    .settings-fab {
+    .top-actions-fab {
       position: fixed;
       top: calc(18px + env(safe-area-inset-top, 0px));
       right: max(20px, env(safe-area-inset-right, 0px));
       z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .settings-fab {
+      position: relative;
       width: 52px;
       height: 52px;
       border-radius: 50%;
@@ -474,6 +481,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
       transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
     }
 
@@ -503,14 +511,34 @@
     .subtask-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 10px;
+      gap: 10px;
+      padding: 10px 14px;
       border-radius: var(--radius-pill);
       background: var(--bg-input);
       border: 1px solid var(--hairline);
     }
 
     .subtask-row.is-selected {
+      border-color: var(--accent);
+    }
+
+    .subtask-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.8px solid var(--hairline-strong);
+      background: transparent;
+      color: var(--accent-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+
+    .subtask-check.is-checked {
+      background: var(--accent);
       border-color: var(--accent);
     }
 
@@ -521,7 +549,8 @@
       outline: none;
       background: transparent;
       color: var(--text);
-      font-size: 13px;
+      font-size: 16px;
+      line-height: 1.35;
     }
 
     .subtask-text.is-done {
@@ -629,6 +658,17 @@
       margin: 6px 10px;
     }
 
+
+
+
+
+
+
+
+
+
+
+    
     .task-card {
       position: relative;
       z-index: 1;
@@ -1609,7 +1649,7 @@
     }
 
     /* Larger date and a second upper-right floating control. */
-    #today-page .header { padding-right: 124px; }
+    #today-page .header { padding-right: 204px; }
     #today-page .header-date {
       font-size: clamp(40px, 7.8vw, 62px);
       font-weight: 350;
@@ -1617,13 +1657,14 @@
       line-height: 1.02;
       text-wrap: balance;
     }
-    .fullscreen-top-btn {
-      right: calc(max(20px, env(safe-area-inset-right, 0px)) + 62px);
+    .fullscreen-top-btn,
+    .archive-top-btn {
+      right: auto;
     }
     @media (max-width: 400px) {
-      #today-page .header { padding-right: 108px; }
+      #today-page .header { padding-right: 184px; }
       #today-page .header-date { font-size: clamp(36px, 10vw, 48px); }
-      .fullscreen-top-btn { right: calc(max(20px, env(safe-area-inset-right, 0px)) + 58px); }
+      .top-actions-fab { gap: 8px; }
       .settings-fab { width: 48px; height: 48px; }
     }
 
@@ -1891,23 +1932,42 @@
   <!-- Non-interactive Accent Ripple Overlay -->
   <div id="bg-accent-ripple" aria-hidden="true"></div>
 
-  <!-- Top-Right Translucent Settings Bubble -->
-  <button id="settingsBtn" type="button" class="settings-fab" aria-label="Open Settings">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="3"></circle>
-      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+  <!-- Splash Screen -->
+  <div id="splash-screen" role="status" aria-label="Loading KINETA">
+    <svg class="splash-logo" viewBox="0 0 280 116" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle class="logo-ring" cx="58" cy="58" r="42" stroke-width="4" />
+      <polygon class="logo-bolt" points="62,28 42,62 56,62 52,88 74,54 60,54" />
+      <path class="logo-arc" d="M22,34 A46,46 0 0 1 94,34" stroke-width="3" />
+      <text x="116" y="72" fill="#ffffff" font-size="38" font-weight="700" letter-spacing="0.08em">KINETA</text>
     </svg>
-  </button>
+  </div>
 
-  <!-- Always-accessible fullscreen toggle beside Settings. -->
-  <button id="fullscreenTopBtn" type="button" class="settings-fab fullscreen-top-btn" aria-label="Enter full screen" title="Full screen">
-    <svg class="fullscreen-expand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-      <path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/>
-    </svg>
-    <svg class="fullscreen-collapse-icon is-hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-      <path d="M3 8h5V3M21 8h-5V3M3 16h5v5M21 16h-5v5"/>
-    </svg>
-  </button>
+  <!-- Top-Right Translucent Action Bubbles -->
+  <div class="top-actions-fab" role="group" aria-label="App actions">
+    <button id="archiveTopBtn" type="button" class="settings-fab archive-top-btn" aria-label="Open Archive" title="Archive">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="21 8 21 21 3 21 3 8"></polyline>
+        <rect x="1" y="3" width="22" height="5"></rect>
+        <line x1="10" y1="12" x2="14" y2="12"></line>
+      </svg>
+    </button>
+
+    <button id="fullscreenTopBtn" type="button" class="settings-fab fullscreen-top-btn" aria-label="Enter full screen" title="Full screen">
+      <svg class="fullscreen-expand-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/>
+      </svg>
+      <svg class="fullscreen-collapse-icon is-hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 8h5V3M21 8h-5V3M3 16h5v5M21 16h-5v5"/>
+      </svg>
+    </button>
+
+    <button id="settingsBtn" type="button" class="settings-fab" aria-label="Open Settings">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
+  </div>
 
   <!-- TODAY PAGE -->
   <main id="today-page" class="app-page">
@@ -1936,22 +1996,6 @@
       </div>
       <div id="emptyState" class="empty-state is-hidden">All clear for today. Type below and press Enter to add a task.</div>
     </div>
-
-    <!-- Collapsed Completed Section -->
-    <section id="completedSection" class="completed-section is-hidden" aria-label="Completed tasks">
-      <div class="completed-header">
-        <button id="completedToggleBtn" type="button" class="completed-toggle" aria-expanded="false" aria-controls="completedList">
-          <span id="completedCountLabel">Completed (0)</span>
-          <span class="completed-chevron" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-          </span>
-        </button>
-        <button id="clearCompletedBtn" type="button" class="pill-btn pill-btn-sm pill-btn-danger is-hidden">Clear all completed</button>
-      </div>
-      <div id="completedList" class="completed-list is-hidden"></div>
-    </section>
 
     <!-- Bottom-pinned Quick-Add Bar -->
     <form id="quickAddForm" class="quick-add" autocomplete="off">
@@ -2058,6 +2102,21 @@
     <div class="glass-card">
       <div class="field-label" style="margin:0;">Active Routines</div>
       <div id="routineList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </section>
+
+  <!-- ARCHIVE PAGE -->
+  <section id="archive-page" class="app-page routine-page is-hidden" aria-label="Archive">
+    <div class="drawer-header">
+      <h2 id="archiveTitle" class="drawer-title">Archive (0)</h2>
+      <div class="flex-row">
+        <button id="clearArchiveBtn" type="button" class="pill-btn pill-btn-sm pill-btn-danger">Clear all</button>
+        <button id="archiveBackBtn" type="button" class="pill-btn pill-btn-sm">Back</button>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <div id="archiveList" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
   </section>
 
@@ -2478,7 +2537,6 @@
       let isSelectionMode = false;
       let selectedTaskId = null;
       let isDetailEditing = false;
-      let isCompletedExpanded = false;
       let quickAddImportant = false;
       let toastTimer = null;
       let draggedTaskId = null;
@@ -2909,7 +2967,11 @@
         }
 
         document.documentElement.setAttribute("data-tone", tone);
-        if (cloudsLayer) cloudsLayer.innerHTML = buildCloudsLayerHtml(tone);
+        if (cloudsLayer) {
+          const showClouds = bgConfig.type === "preset" && bgConfig.value === "gamer";
+          cloudsLayer.classList.toggle("is-hidden", !showClouds);
+          cloudsLayer.innerHTML = showClouds ? buildCloudsLayerHtml(tone) : "";
+        }
 
         document.querySelectorAll("#bgPresetGrid .preset-btn").forEach(function (btn) {
           btn.classList.toggle("is-active", bgConfig.type === "preset" && btn.dataset.preset === bgConfig.value);
@@ -3174,10 +3236,6 @@
         const todaySection = document.getElementById("todayTasksSection");
         const taskList = document.getElementById("taskList");
         const emptyState = document.getElementById("emptyState");
-        const completedSection = document.getElementById("completedSection");
-        const completedList = document.getElementById("completedList");
-        const completedCountLabel = document.getElementById("completedCountLabel");
-        const clearCompletedBtn = document.getElementById("clearCompletedBtn");
 
         const importantTasks = tasks.filter(function (t) { return !t.completed && t.important; });
         const workingTasks = showWorkingOn ? tasks.filter(function (t) { return !t.completed && !t.important && t.workingOn; }) : [];
@@ -3207,120 +3265,64 @@
           emptyState.classList.toggle("is-hidden", totalActive > 0);
         }
 
-        if (completedSection && completedList && completedCountLabel) {
-          completedList.innerHTML = "";
-          completedTasks.forEach(function (t) { completedList.appendChild(createTaskCard(t)); });
-          completedCountLabel.textContent = "Completed (" + completedTasks.length + ")";
-          completedSection.classList.toggle("is-hidden", completedTasks.length === 0);
-          completedList.classList.toggle("is-hidden", !isCompletedExpanded || completedTasks.length === 0);
-          if (clearCompletedBtn) {
-            clearCompletedBtn.classList.toggle("is-hidden", !isCompletedExpanded || completedTasks.length === 0);
-          }
+        const archiveTitle = document.getElementById("archiveTitle");
+        if (archiveTitle) {
+          archiveTitle.textContent = "Archive (" + completedTasks.length + ")";
+        }
+        const archivePage = document.getElementById("archive-page");
+        if (archivePage && !archivePage.classList.contains("is-hidden")) {
+          renderArchive();
         }
         updateSelectionBar();
       }
 
-      function openDetailDrawer(taskId) {
-        const task = tasks.find(function (t) { return t.id === taskId; });
-        if (!task) return;
-        selectedTaskId = taskId;
-        isDetailEditing = false;
-
-        const drawer = document.getElementById("detail-drawer");
-        const titleInput = document.getElementById("drawerTitleInput");
-        const noteInput = document.getElementById("drawerNoteInput");
-        const routinePanel = document.getElementById("drawerRoutinePanel");
-
-        if (titleInput) titleInput.value = task.title || "";
-        if (noteInput) noteInput.value = task.note || "";
-        if (routinePanel) routinePanel.classList.add("is-hidden");
-
-        document.querySelectorAll("#drawerPriorityRow .priority-btn").forEach(function (btn) {
-          btn.classList.toggle("is-active", btn.dataset.priority === (task.priority || "none"));
-        });
-
-        renderDrawerSubtasks(task);
-        if (drawer) drawer.classList.remove("is-hidden");
-      }
-
-      function renderDrawerSubtasks(task) {
-        const list = document.getElementById("drawerSubtaskList");
+      function renderArchive() {
+        const list = document.getElementById("archiveList");
+        const clearBtn = document.getElementById("clearArchiveBtn");
         if (!list) return;
         list.innerHTML = "";
-        if (!Array.isArray(task.subtasks)) task.subtasks = [];
-        task.subtasks.forEach(function (sub) {
-          const row = document.createElement("div");
-          row.className = "subtask-row";
-
-          const chk = document.createElement("input");
-          chk.type = "checkbox";
-          chk.checked = !!sub.completed;
-          chk.addEventListener("change", function () {
-            sub.completed = chk.checked;
-            text.classList.toggle("is-done", sub.completed);
-            saveTasks();
-            renderTasks();
-          });
-
-          const text = document.createElement("input");
-          text.type = "text";
-          text.className = "subtask-text" + (sub.completed ? " is-done" : "");
-          text.value = sub.title || "";
-          text.addEventListener("input", function () {
-            sub.title = text.value;
-            saveTasks();
-          });
-
-          const del = document.createElement("button");
-          del.type = "button";
-          del.className = "pill-btn pill-btn-sm";
-          del.style.padding = "2px 8px";
-          del.textContent = "×";
-          del.addEventListener("click", function () {
-            task.subtasks = task.subtasks.filter(function (s) { return s.id !== sub.id; });
-            saveTasks();
-            renderDrawerSubtasks(task);
-            renderTasks();
-          });
-
-          row.appendChild(chk);
-          row.appendChild(text);
-          row.appendChild(del);
-          list.appendChild(row);
-        });
-      }
-
-      function renderRoutines() {
-        const list = document.getElementById("routineList");
-        if (!list) return;
-        list.innerHTML = "";
-        if (routines.length === 0) {
+        const completedTasks = tasks.filter(function (t) { return t.completed; });
+        if (clearBtn) clearBtn.classList.toggle("is-hidden", completedTasks.length === 0);
+        if (completedTasks.length === 0) {
           const empty = document.createElement("div");
           empty.style.fontSize = "13px";
           empty.style.color = "var(--text-muted)";
-          empty.textContent = "No routines yet.";
+          empty.textContent = "No archived tasks yet.";
           list.appendChild(empty);
           return;
         }
-        routines.forEach(function (rt) {
+        completedTasks.forEach(function (task) {
           const item = document.createElement("div");
           item.className = "routine-item";
           const info = document.createElement("div");
           info.className = "grow";
-          info.innerHTML = '<div style="font-weight:600;font-size:14px;">' + (rt.title || "Untitled") + '</div>' +
-            '<div style="font-size:12px;color:var(--text-muted);text-transform:capitalize;">' + (rt.freq || "daily") + '</div>';
-          const del = document.createElement("button");
-          del.type = "button";
-          del.className = "pill-btn pill-btn-sm pill-btn-danger";
-          del.textContent = "Delete";
-          del.addEventListener("click", function () {
-            routines = routines.filter(function (r) { return r.id !== rt.id; });
-            saveRoutines();
-            renderRoutines();
-            showToast("Routine deleted");
+          info.innerHTML = '<div style="font-weight:600;font-size:14px;text-decoration:line-through;opacity:0.8;">' + (task.title || "Untitled") + '</div>' +
+            (task.note ? '<div style="font-size:12px;color:var(--text-muted);">' + task.note + '</div>' : "");
+          const restoreBtn = document.createElement("button");
+          restoreBtn.type = "button";
+          restoreBtn.className = "pill-btn pill-btn-sm";
+          restoreBtn.textContent = "Restore";
+          restoreBtn.addEventListener("click", function () {
+            task.completed = false;
+            saveTasks();
+            renderTasks();
+            renderArchive();
+            showToast("Restored to Today");
+          });
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "pill-btn pill-btn-sm pill-btn-danger";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", function () {
+            tasks = tasks.filter(function (t) { return t.id !== task.id; });
+            saveTasks();
+            renderTasks();
+            renderArchive();
+            showToast("Deleted");
           });
           item.appendChild(info);
-          item.appendChild(del);
+          item.appendChild(restoreBtn);
+          item.appendChild(delBtn);
           list.appendChild(item);
         });
       }
@@ -3373,6 +3375,7 @@
 
       function openRoutinePage() {
         document.getElementById("today-page").classList.add("is-hidden");
+        document.getElementById("archive-page").classList.add("is-hidden");
         document.getElementById("settings-drawer").classList.add("is-hidden");
         document.getElementById("detail-drawer").classList.add("is-hidden");
         document.getElementById("routine-page").classList.remove("is-hidden");
@@ -3382,6 +3385,20 @@
 
       function closeRoutinePage() {
         document.getElementById("routine-page").classList.add("is-hidden");
+        document.getElementById("today-page").classList.remove("is-hidden");
+      }
+
+      function openArchivePage() {
+        document.getElementById("today-page").classList.add("is-hidden");
+        document.getElementById("routine-page").classList.add("is-hidden");
+        document.getElementById("settings-drawer").classList.add("is-hidden");
+        document.getElementById("detail-drawer").classList.add("is-hidden");
+        document.getElementById("archive-page").classList.remove("is-hidden");
+        renderArchive();
+      }
+
+      function closeArchivePage() {
+        document.getElementById("archive-page").classList.add("is-hidden");
         document.getElementById("today-page").classList.remove("is-hidden");
       }
 
@@ -3427,9 +3444,17 @@
       on("routineBackBtn", "click", closeRoutinePage);
       on("openRoutinesFromSettingsBtn", "click", openRoutinePage);
       on("drawerOpenRoutinesBtn", "click", openRoutinePage);
-
+      on("archiveTopBtn", "click", openArchivePage);
+      on("archiveBackBtn", "click", closeArchivePage);
       on("settingsBtn", "click", function () {
         document.getElementById("settings-drawer").classList.remove("is-hidden");
+      });
+      on("clearArchiveBtn", "click", function () {
+        tasks = tasks.filter(function (t) { return !t.completed; });
+        saveTasks();
+        renderTasks();
+        renderArchive();
+        showToast("Cleared archive");
       });
       on("settingsCloseBtn", "click", function () {
         document.getElementById("settings-drawer").classList.add("is-hidden");
@@ -3502,19 +3527,6 @@
         saveTasks();
         renderTasks();
         showToast("Task deleted");
-      });
-
-      on("completedToggleBtn", "click", function () {
-        isCompletedExpanded = !isCompletedExpanded;
-        document.getElementById("completedToggleBtn").setAttribute("aria-expanded", String(isCompletedExpanded));
-        renderTasks();
-      });
-
-      on("clearCompletedBtn", "click", function () {
-        tasks = tasks.filter(function (t) { return !t.completed; });
-        saveTasks();
-        renderTasks();
-        showToast("Cleared completed tasks");
       });
 
       on("deleteSelectedBtn", "click", function () {
@@ -3654,6 +3666,17 @@
       updateWorkingOnButton();
       renderTasks();
       syncFullscreenIcons();
+
+      // Dismiss splash screen after ~1.6s (or immediately on tap)
+      const splashEl = document.getElementById("splash-screen");
+      function dismissSplash() {
+        if (!splashEl || splashEl.classList.contains("is-done")) return;
+        splashEl.classList.add("is-done");
+      }
+      if (splashEl) {
+        splashEl.addEventListener("click", dismissSplash);
+        setTimeout(dismissSplash, 1600);
+      }
 
       // Keep the quick-add bar above the mobile on-screen keyboard
       function syncKeyboardOffset() {
