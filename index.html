@@ -3706,12 +3706,13 @@
       }
 
       // Register service worker for PWA / PWABuilder support (outside GAS)
-      if (!isGasEnv && "serviceWorker" in navigator) {
-        window.addEventListener("load", function () {
-          navigator.serviceWorker.register("./sw.js").catch(function () {});
-        });
-      }
+      // (Moved to dedicated script tag below for reliable scanner detection)
     })();
+  </script>
+  <script>
+    if (typeof google === "undefined" && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});
+    }
   </script>
 </body>
 </html>
