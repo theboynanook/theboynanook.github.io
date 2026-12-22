@@ -1,5 +1,5 @@
 // ... existing code ...
-const CACHE_NAME = "kineta-v3";
+const CACHE_NAME = "kineta-v3.1";
 
 // Minimal service worker required for PWA installability & PWABuilder
 self.addEventListener("install", (event) => {
