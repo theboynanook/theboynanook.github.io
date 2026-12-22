@@ -2,8 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#020304" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ONYX" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>ONYX — Inventory Lookup</title>
   <style>
     /* Void Obsidian Design Tokens */
@@ -2442,22 +2447,24 @@ html[data-theme="light"] .top-search-bar { background:#fff; }
     (function () {
       "use strict";
 
-      /* Offline-capable PWA manifest via Blob URL */
-      try {
-        const manifest = {
-          name: "ONYX — Inventory Lookup",
-          short_name: "ONYX",
-          display: "standalone",
-          start_url: ".",
-          background_color: "#020304",
-          theme_color: "#020304"
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-        const link = document.createElement("link");
-        link.rel = "manifest";
-        link.href = URL.createObjectURL(blob);
-        document.head.appendChild(link);
-      } catch (_err) {}
+      /* Offline-capable PWA manifest via Blob URL (file:// fallback only) */
+      if (location.protocol === "file:") {
+        try {
+          const manifest = {
+            name: "ONYX — Inventory Lookup",
+            short_name: "ONYX",
+            display: "standalone",
+            start_url: ".",
+            background_color: "#020304",
+            theme_color: "#020304"
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+          const link = document.createElement("link");
+          link.rel = "manifest";
+          link.href = URL.createObjectURL(blob);
+          document.head.appendChild(link);
+        } catch (_err) {}
+      }
 
       /* Color Palette (ROYGBIVW + Pink & Sky Blue) */
       const COLOR_SWATCHES = [
@@ -5806,6 +5813,13 @@ function drawLpQR(lp){
  }catch(err){target.textContent='QR unavailable for this LP';}
 }
 
+      /* Service Worker Registration */
+      if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+
       /* Initial Boot */
       (async function init() {
         const savedTheme = readThemePreference();
@@ -5853,12 +5867,5 @@ function drawLpQR(lp){
       })();
     })();
   </script>
-<script>
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  });
-}
-		</script>
 </body>
 </html>
