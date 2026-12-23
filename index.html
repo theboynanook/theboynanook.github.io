@@ -181,6 +181,16 @@
       display: block;
     }
 
+	/* Hide scrollbar for Chrome, Safari, Opera */
+::-webkit-scrollbar {
+  display: none;
+}
+/* Hide scrollbar for IE, Edge, Firefox */
+html {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}  
+
     html[data-theme="light"] .sidebar-backdrop.open,
     html[data-theme="light"] .drawer-backdrop.open {
       background: rgba(17, 20, 24, 0.36);
