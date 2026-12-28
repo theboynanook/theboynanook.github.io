@@ -478,16 +478,10 @@
     .task-check.priority-high { border-color: var(--danger); }
     .task-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
     .task-title-input { width: 100%; border: none; outline: none; background: transparent; color: var(--text); font-size: 15px; font-weight: 500; padding: 0; white-space: normal; overflow-wrap: anywhere; word-break: break-word; min-width: 0; }
-    .task-drag-handle { touch-action: none; cursor: grab; flex-shrink: 0; }
-    .task-important-zone { position: fixed; top: max(12px, env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 90; padding: 15px 28px; border-radius: 22px; border: 2px dashed #facc15; background: rgba(66, 50, 12, .96); color: #fff; font-weight: 700; box-shadow: var(--shadow-glass); pointer-events: none; }
-    .task-important-zone.is-over { background: #a16207; border-color: #fff; transform: translateX(-50%) scale(1.08); }
-    .task-trash-zone { position: fixed; left: 50%; bottom: max(84px, calc(74px + env(safe-area-inset-bottom, 0px))); transform: translateX(-50%); z-index: 90; padding: 16px 30px; border-radius: 22px; border: 2px dashed #f87171; background: rgba(69, 10, 10, .95); color: #fff; font-weight: 700; box-shadow: var(--shadow-glass); pointer-events: none; }
-    .task-trash-zone.is-over { background: #dc2626; border-color: #fff; transform: translateX(-50%) scale(1.08); }
-    .circle-setting-check { appearance:none; -webkit-appearance:none; width:24px; height:24px; flex-shrink:0; border:2px solid var(--hairline-strong); border-radius:50%; background:transparent; cursor:pointer; }
-    .circle-setting-check:checked { border-color:#3b82f6; background:radial-gradient(circle at center, #3b82f6 0 48%, transparent 51%); }
-    .circle-setting-check:focus-visible { outline:2px solid var(--text); outline-offset:3px; }
-    .task-card.drop-target { outline: 2px solid var(--accent); outline-offset: -2px; }
-    .task-drag-ghost { position: fixed !important; z-index: 91 !important; pointer-events: none; opacity: .9; box-shadow: var(--shadow-glass); border-radius: 9px; }
+    .task-context-menu { position: fixed; z-index: 110; min-width: 170px; padding: 6px; border: 1px solid var(--hairline-strong); border-radius: 14px; background: var(--bg-drawer); box-shadow: var(--shadow-glass); }
+    .task-context-menu button { display: block; width: 100%; text-align: left; padding: 11px 13px; border: 0; border-radius: 9px; background: transparent; color: var(--text); font-size: 14px; }
+    .task-context-menu button:hover { background: var(--bg-hover); }
+    .task-context-menu .delete-option { color: #ef4444; }
     .task-card.is-completed .task-title-input { text-decoration: line-through; opacity: 0.72; }
     .task-note { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .task-meta { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
@@ -1663,12 +1657,6 @@
         <button id="openArchiveFromSettingsBtn" type="button" class="pill-btn" style="width:100%;">Archive</button>
       </div>
 
-      <button id="menuAdvancedSettingsBtn" type="button" class="pill-btn" style="width:100%;" aria-expanded="false" aria-controls="menuAdvancedSettingsBody">⚙ Settings ▾</button>
-      <div id="menuAdvancedSettingsBody" class="is-hidden" style="display:flex;flex-direction:column;gap:16px;">
-      <label class="work-mode-card" style="flex-direction:row;align-items:center;justify-content:space-between;cursor:pointer;gap:14px;">
-        <span style="font-size:14px;font-weight:600;">Confirm before deleting tasks</span>
-        <input id="confirmTaskDeleteToggle" type="checkbox" checked class="circle-setting-check" />
-      </label>
       <div>
         <span class="field-label">Background</span>
         <div id="bgPresetGrid" class="preset-grid"></div>
@@ -1777,7 +1765,6 @@
         </div>
         <button id="enablePushBtn" type="button" class="pill-btn pill-btn-sm" style="width:100%;">Enable Push Reminders</button>
         <div id="pushStatusText" style="font-size:12px;color:var(--text-muted);text-align:center;">Not subscribed</div>
-      </div>
       </div>
     </div>
   </div>
@@ -2764,116 +2751,53 @@
         }
       }
 
-      let confirmTaskDeletion = true;
-      try { confirmTaskDeletion = localStorage.getItem("kineta.confirmDelete.v1") !== "false"; } catch (e) {}
-      const confirmToggle = document.getElementById("confirmTaskDeleteToggle");
-      if (confirmToggle) {
-        confirmToggle.checked = confirmTaskDeletion;
-        confirmToggle.addEventListener("change", function () {
-          confirmTaskDeletion = confirmToggle.checked;
-          try { localStorage.setItem("kineta.confirmDelete.v1", String(confirmTaskDeletion)); } catch (e) {}
-        });
+      let taskContextMenu = null;
+      function closeTaskContextMenu() {
+        if (taskContextMenu) taskContextMenu.remove();
+        taskContextMenu = null;
       }
-      let dragSession = null;
-      function endHandleDrag(e, cancelled) {
-        const d = dragSession;
-        if (!d || (e && e.pointerId !== d.pointerId)) return;
-        dragSession = null;
-        if (d.ghost) d.ghost.remove();
-        d.trash.remove();
-        d.importantZone.remove();
-        if (d.target) d.target.classList.remove("drop-target");
-        if (!cancelled && d.moved && d.overImportant) {
-          d.task.important = true;
-          d.task.workingOn = false;
+      function showTaskContextMenu(task, x, y) {
+        closeTaskContextMenu();
+        const menu = document.createElement("div");
+        menu.className = "task-context-menu";
+        menu.setAttribute("role", "menu");
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "delete-option";
+        del.textContent = "Delete task";
+        del.setAttribute("role", "menuitem");
+        del.addEventListener("click", function (e) {
+          e.stopPropagation();
+          closeTaskContextMenu();
+          if (!window.confirm("Delete this task?")) return;
+          tasks = tasks.filter(function (t) { return t.id !== task.id; });
+          selectedTaskIds.delete(task.id);
           saveTasks();
+          syncTaskReminderToWorker({ id: task.id, completed: true });
           renderTasks();
-          showToast("Marked important");
-          return;
-        }
-        if (!cancelled && d.moved && !d.over && !d.overImportant && d.target && d.target.dataset.taskId !== d.task.id) {
-          const targetId = d.target.dataset.taskId;
-          const targetIndex = tasks.findIndex(function (t) { return t.id === targetId; });
-          const sourceIndex = tasks.findIndex(function (t) { return t.id === d.task.id; });
-          if (targetIndex >= 0 && sourceIndex >= 0) {
-            const listId = d.target.closest(".task-stack").id;
-            if (listId === "importantList") { d.task.important = true; d.task.workingOn = false; }
-            else if (listId === "workingOnList") { d.task.important = false; d.task.workingOn = true; }
-            else { d.task.important = false; d.task.workingOn = false; }
-            tasks.splice(sourceIndex, 1);
-            const insertAt = tasks.findIndex(function (t) { return t.id === targetId; });
-            tasks.splice(insertAt + (d.after ? 1 : 0), 0, d.task);
-            saveTasks();
-            renderTasks();
-            showToast("Task moved");
-          }
-        }
-        if (!cancelled && d.moved && d.over) {
-          if (!confirmTaskDeletion || window.confirm("Delete this task?")) {
-            tasks = tasks.filter(function (t) { return t.id !== d.task.id; });
-            selectedTaskIds.delete(d.task.id);
-            saveTasks();
-            syncTaskReminderToWorker({ id: d.task.id, completed: true });
-            renderTasks();
-            showToast("Task deleted");
-          }
-        }
+          showToast("Task deleted");
+        });
+        const cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.textContent = "Cancel";
+        cancel.addEventListener("click", closeTaskContextMenu);
+        menu.append(del, cancel);
+        document.body.appendChild(menu);
+        taskContextMenu = menu;
+        menu.style.left = Math.max(8, Math.min(x, window.innerWidth - menu.offsetWidth - 8)) + "px";
+        menu.style.top = Math.max(8, Math.min(y, window.innerHeight - menu.offsetHeight - 8)) + "px";
+        del.focus();
       }
-      function beginHandleDrag(e, task, card, handle) {
-        if (e.button !== undefined && e.button !== 0) return;
-        e.preventDefault();
-        const trash = document.createElement("div");
-        trash.className = "task-trash-zone";
-        trash.textContent = "🗑 Drop here to delete";
-        document.body.appendChild(trash);
-        const importantZone = document.createElement("div");
-        importantZone.className = "task-important-zone";
-        importantZone.textContent = "★ Important";
-        document.body.appendChild(importantZone);
-        dragSession = { task: task, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false, over: false, overImportant: false, ghost: null, trash: trash, importantZone: importantZone };
-        try { handle.setPointerCapture(e.pointerId); } catch (err) {}
-      }
-      function moveHandleDrag(e, card) {
-        const d = dragSession;
-        if (!d || e.pointerId !== d.pointerId) return;
-        const dx = e.clientX - d.startX, dy = e.clientY - d.startY;
-        if (!d.moved && Math.hypot(dx, dy) > 7) {
-          d.moved = true;
-          d.ghost = card.cloneNode(true);
-          d.ghost.classList.add("task-drag-ghost");
-          const r = card.getBoundingClientRect();
-          d.width = r.width;
-          d.offsetX = d.startX - r.left;
-          d.offsetY = d.startY - r.top;
-          d.ghost.style.width = r.width + "px";
-          document.body.appendChild(d.ghost);
-        }
-        if (!d.moved) return;
-        d.ghost.style.left = (e.clientX - d.offsetX) + "px";
-        d.ghost.style.top = (e.clientY - d.offsetY) + "px";
-        const r = d.trash.getBoundingClientRect();
-        d.over = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-        d.trash.classList.toggle("is-over", d.over);
-        const ir = d.importantZone.getBoundingClientRect();
-        d.overImportant = e.clientX >= ir.left && e.clientX <= ir.right && e.clientY >= ir.top && e.clientY <= ir.bottom;
-        d.importantZone.classList.toggle("is-over", d.overImportant);
-        if (d.target) d.target.classList.remove("drop-target");
-        d.target = null;
-        if (!d.over && !d.overImportant) {
-          const hit = document.elementFromPoint(e.clientX, e.clientY);
-          const candidate = hit && hit.closest(".task-card[data-task-id]");
-          if (candidate && candidate.dataset.taskId !== d.task.id) {
-            d.target = candidate;
-            d.after = e.clientY > candidate.getBoundingClientRect().top + candidate.offsetHeight / 2;
-            candidate.classList.add("drop-target");
-          }
-        }
-      }
+      document.addEventListener("pointerdown", function (e) {
+        if (taskContextMenu && !taskContextMenu.contains(e.target)) closeTaskContextMenu();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeTaskContextMenu();
+      });
       function createTaskCard(task) {
         const wrap = document.createElement("div");
         wrap.className = "task-swipe-wrap";
         const card = document.createElement("div");
-        card.dataset.taskId = task.id;
         card.className = "task-card" + (task.completed ? " is-completed" : "") + (task.important && !task.completed ? " is-important" : "") + (selectedTaskIds.has(task.id) ? " is-selected" : "");
 
         const handle = document.createElement("button");
@@ -2881,11 +2805,6 @@
         handle.className = "task-drag-handle";
         handle.setAttribute("aria-label", "Reorder task");
         handle.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>';
-        handle.addEventListener("pointerdown", function (e) { beginHandleDrag(e, task, card, handle); });
-        handle.addEventListener("pointermove", function (e) { moveHandleDrag(e, card); });
-        handle.addEventListener("pointerup", function (e) { endHandleDrag(e, false); });
-        handle.addEventListener("pointercancel", function (e) { endHandleDrag(e, true); });
-        handle.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); });
 
         const check = document.createElement("button");
         check.type = "button";
@@ -2908,9 +2827,34 @@
           const noteEl = document.createElement("div"); noteEl.className = "task-note"; noteEl.textContent = task.note; body.appendChild(noteEl);
         }
 
-
-        body.addEventListener("click", function () {
+        let holdTimer = null;
+        let longPressed = false;
+        let startX = 0, startY = 0;
+        body.addEventListener("pointerdown", function (e) {
+          if (e.button !== 0) return;
+          longPressed = false;
+          startX = e.clientX; startY = e.clientY;
+          clearTimeout(holdTimer);
+          holdTimer = setTimeout(function () {
+            longPressed = true;
+            showTaskContextMenu(task, startX, startY);
+          }, 550);
+        });
+        body.addEventListener("pointermove", function (e) {
+          if (Math.abs(e.clientX - startX) > 12 || Math.abs(e.clientY - startY) > 12) clearTimeout(holdTimer);
+        });
+        body.addEventListener("pointerup", function () { clearTimeout(holdTimer); });
+        body.addEventListener("pointercancel", function () { clearTimeout(holdTimer); });
+        body.addEventListener("pointerleave", function () { clearTimeout(holdTimer); });
+        body.addEventListener("click", function (e) {
+          if (longPressed) { e.preventDefault(); longPressed = false; return; }
           if (isSelectionMode) toggleTaskSelection(task.id); else openDetailDrawer(task.id);
+        });
+        card.addEventListener("contextmenu", function (e) {
+          e.preventDefault();
+          clearTimeout(holdTimer);
+          longPressed = true;
+          showTaskContextMenu(task, e.clientX, e.clientY);
         });
 
         card.append(handle, check, body);
@@ -3610,13 +3554,6 @@
         playAddChime();
         if (titleInput) titleInput.value = "";
         showToast("Due " + dueDate.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }));
-      });
-      on("menuAdvancedSettingsBtn", "click", function () {
-        const body = document.getElementById("menuAdvancedSettingsBody");
-        const expanded = this.getAttribute("aria-expanded") === "true";
-        body.classList.toggle("is-hidden", expanded);
-        this.setAttribute("aria-expanded", String(!expanded));
-        this.textContent = expanded ? "⚙ Settings ▾" : "⚙ Settings ▴";
       });
       on("settingsCloseBtn", "click", function () { document.getElementById("settings-drawer").classList.add("is-hidden"); });
       on("settings-drawer", "click", function (e) { if (e.target === e.currentTarget) e.currentTarget.classList.add("is-hidden"); });
