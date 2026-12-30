@@ -248,11 +248,20 @@
     }
     .header-date {
       margin: 0;
-      font-size: clamp(42px, 8vw, 56px);
+      font-size: clamp(30px, 6.8vw, 46px);
       font-weight: 350;
       letter-spacing: -0.04em;
-      line-height: 1.04;
+      line-height: 1.06;
       color: var(--text);
+    }
+    .header-date-line {
+      display: block;
+    }
+    .header-date-subline {
+      display: block;
+      font-size: 0.72em;
+      opacity: 0.88;
+      margin-top: 2px;
     }
     .header-sub {
       margin: 6px 0 0;
@@ -1213,10 +1222,13 @@
   <div id="bg-accent-ripple" aria-hidden="true"></div>
 
   <div id="splash-screen" role="status" aria-label="Loading KINETA" style="opacity:1;visibility:visible;">
-    <svg class="splash-logo" viewBox="0 0 280 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <polygon points="106,46 124,31 140,41 157,26 175,46" fill="#f8fafc" />
-      <text class="logo-wordmark" x="140" y="76" text-anchor="middle" font-family="Inter, 'Segoe UI Variable', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="34" font-weight="700" letter-spacing="0.14em">KINETA</text>
-    </svg>
+    <iframe
+      id="routineSplashFrame"
+      src="./routine-splash.html"
+      title="Today's Routines"
+      style="position:relative;z-index:2;width:100%;height:100%;border:0;background:transparent;"
+      loading="eager"
+    ></iframe>
   </div>
 
   <div class="top-actions-fab" role="group" aria-label="App actions">
@@ -1228,18 +1240,12 @@
         <line x1="3" y1="10" x2="21" y2="10"></line>
       </svg>
     </button>
-    <button id="fullscreenTopBtn" type="button" class="settings-fab" aria-label="Toggle Full Screen" title="Full Screen">
-      <svg class="fullscreen-expand-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="15 3 21 3 21 9"></polyline>
-        <polyline points="9 21 3 21 3 15"></polyline>
-        <line x1="21" y1="3" x2="14" y2="10"></line>
-        <line x1="3" y1="21" x2="10" y2="14"></line>
-      </svg>
-      <svg class="fullscreen-collapse-icon is-hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="4 14 10 14 10 20"></polyline>
-        <polyline points="20 10 14 10 14 4"></polyline>
-        <line x1="14" y1="10" x2="21" y2="3"></line>
-        <line x1="3" y1="21" x2="10" y2="14"></line>
+    <button id="syncTopBtn" type="button" class="settings-fab" aria-label="Sync now" title="Sync">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="23 4 23 10 17 10"></polyline>
+        <polyline points="1 20 1 14 7 14"></polyline>
+        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"></path>
+        <path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"></path>
       </svg>
     </button>
     <button id="settingsBtn" type="button" class="settings-fab" aria-label="Open Menu" title="Menu">
@@ -2205,7 +2211,6 @@
             osc.connect(gain); gain.connect(ctx.destination);
             osc.start(now); osc.stop(now + 0.22);
           } else {
-            // bubble (default)
             osc.type = "sine";
             osc.frequency.setValueAtTime(480, now);
             osc.frequency.exponentialRampToValueAtTime(860, now + 0.09);
@@ -2253,7 +2258,6 @@
             osc.connect(gain); gain.connect(ctx.destination);
             osc.start(now); osc.stop(now + 0.18);
           } else {
-            // bubble (default)
             osc.type = "sine";
             osc.frequency.setValueAtTime(360, now);
             osc.frequency.exponentialRampToValueAtTime(620, now + 0.08);
@@ -2416,6 +2420,10 @@
             headers: buildWorkerHeaders(false)
           });
           if (!getRes.ok) throw new Error("GET " + getRes.status);
+          const contentType = getRes.headers.get("content-type") || "";
+          if (!contentType.includes("application/json")) {
+            throw new Error("Worker returned HTML, check URL");
+          }
           const remote = await getRes.json();
           const remoteTs = Number(remote && remote.updatedAt) || 0;
           const remoteData = remote && remote.data ? remote.data : null;
@@ -2427,7 +2435,12 @@
               headers: buildWorkerHeaders(true),
               body: JSON.stringify({
                 updatedAt: localUpdatedAt || Date.now(),
-                data: { tasks: localTasks, routines: localRoutines }
+                data: {
+                  tasks: localTasks,
+                  routines: localRoutines,
+                  workSchedule: isWork ? workSchedule : undefined,
+                  calendarDays: isWork ? calendarDays : undefined
+                }
               })
             });
 
@@ -2471,6 +2484,24 @@
         if (isWork) {
           workTasks = nextTasks;
           workRoutines = nextRoutines;
+          if (remoteData.workSchedule && typeof remoteData.workSchedule === "object") {
+            workSchedule = {
+              enabled: !!remoteData.workSchedule.enabled,
+              start: remoteData.workSchedule.start || "09:00",
+              end: remoteData.workSchedule.end || "17:00",
+              days: Array.isArray(remoteData.workSchedule.days) ? remoteData.workSchedule.days : [1, 2, 3, 4, 5]
+            };
+            try { localStorage.setItem(STORAGE_KEYS.workSchedule, JSON.stringify(workSchedule)); } catch (e) {}
+            renderWorkModeSettings();
+          }
+          if (remoteData.calendarDays && typeof remoteData.calendarDays === "object") {
+            calendarDays = {
+              personal: Array.isArray(remoteData.calendarDays.personal) ? remoteData.calendarDays.personal : [],
+              work: Array.isArray(remoteData.calendarDays.work) ? remoteData.calendarDays.work : []
+            };
+            try { localStorage.setItem(STORAGE_KEYS.calendarDays, JSON.stringify(calendarDays)); } catch (e) {}
+            renderLargeCalendar();
+          }
           syncMeta.workUpdatedAt = remoteTs;
           syncMeta.workDirty = false;
           try {
@@ -2490,15 +2521,17 @@
           if (!isWorkMode) { tasks = personalTasks; routines = personalRoutines; }
         }
         saveSyncMeta();
+        syncActiveModeArrays();
+        syncRoutinesToToday();
         renderTasks();
         renderRoutines();
       }
-
-      function scheduleWorkerSync() {
-        clearTimeout(syncDebounceTimer);
-        syncDebounceTimer = setTimeout(function () {
-          syncModeWithWorker(currentModePrefix(), false);
-        }, 900);
+      function saveWorkScheduleAndSync() {
+        try { localStorage.setItem(STORAGE_KEYS.workSchedule, JSON.stringify(workSchedule)); } catch (e) {}
+        syncMeta.workUpdatedAt = Date.now();
+        syncMeta.workDirty = true;
+        saveSyncMeta();
+        scheduleWorkerSync();
       }
 
       function isWithinWorkSchedule(now) {
@@ -2561,6 +2594,30 @@
         if (el) el.textContent = text;
       }
 
+      async function refreshPushStatus() {
+        if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+          setPushStatus("Push not supported on this browser");
+          return;
+        }
+        if (!("Notification" in window) || Notification.permission !== "granted") {
+          setPushStatus("Not subscribed");
+          return;
+        }
+        try {
+          const reg = await navigator.serviceWorker.ready;
+          const sub = await reg.pushManager.getSubscription();
+          if (sub) {
+            setPushStatus("Subscribed & ready");
+            const btn = document.getElementById("enablePushBtn");
+            if (btn) btn.textContent = "Push Reminders Enabled";
+          } else {
+            setPushStatus("Not subscribed");
+          }
+        } catch (e) {
+          setPushStatus("Not subscribed");
+        }
+      }
+
       async function subscribeToPushReminders() {
         const base = String((document.getElementById("pushWorkerUrlInput")?.value || syncConfig.pushWorkerUrl || "")).trim().replace(/\/+$/, "");
         if (!base) {
@@ -2576,40 +2633,73 @@
           return;
         }
 
-        const permission = await Notification.requestPermission();
-        if (permission !== "granted") {
-          setPushStatus("Notifications blocked");
-          showToast("Notification permission denied");
-          return;
-        }
+        const withTimeout = (promise, ms, label) =>
+          Promise.race([
+            promise,
+            new Promise((_, reject) => setTimeout(() => reject(new Error(label + " timed out")), ms))
+          ]);
 
         try {
-          setPushStatus("Subscribing...");
-          const keyRes = await fetch(base + "/vapid-public-key", { headers: buildWorkerHeaders(false) });
-          if (!keyRes.ok) throw new Error("VAPID key " + keyRes.status);
+          setPushStatus("Step 1/4: Requesting permission...");
+          const permission = await Notification.requestPermission();
+          if (permission !== "granted") {
+            setPushStatus("Notifications blocked");
+            showToast("Notification permission denied");
+            return;
+          }
+
+          setPushStatus("Step 2/4: Fetching VAPID key...");
+          const keyRes = await withTimeout(
+            fetch(base + "/vapid-public-key", { headers: buildWorkerHeaders(false) }),
+            10000,
+            "VAPID fetch"
+          );
+          if (!keyRes.ok) throw new Error("VAPID key HTTP " + keyRes.status);
           const { publicKey } = await keyRes.json();
 
-          const reg = await navigator.serviceWorker.ready;
-          const subscription = await reg.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: urlBase64ToUint8Array(publicKey)
-          });
+          setPushStatus("Step 3/4: Waiting for service worker...");
+          let reg = await navigator.serviceWorker.getRegistration();
+          if (!reg) {
+            reg = await withTimeout(
+              navigator.serviceWorker.register("./sw.js"),
+              10000,
+              "Service worker register"
+            );
+          }
+          reg = await withTimeout(navigator.serviceWorker.ready, 10000, "Service worker ready");
 
-          const subRes = await fetch(base + "/subscribe", {
-            method: "POST",
-            headers: buildWorkerHeaders(true),
-            body: JSON.stringify({
-              userId: syncConfig.personalKey || "kineta-default",
-              subscription
-            })
-          });
-          if (!subRes.ok) throw new Error("Subscribe " + subRes.status);
+          setPushStatus("Step 3.5/4: Registering with Android push...");
+          const subscription = await withTimeout(
+            reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array(publicKey)
+            }),
+            10000,
+            "pushManager.subscribe"
+          );
+
+          setPushStatus("Step 4/4: Saving to worker...");
+          const subRes = await withTimeout(
+            fetch(base + "/subscribe", {
+              method: "POST",
+              headers: buildWorkerHeaders(true),
+              body: JSON.stringify({
+                userId: syncConfig.personalKey || "kineta-default",
+                subscription
+              })
+            }),
+            10000,
+            "Worker /subscribe"
+          );
+          if (!subRes.ok) throw new Error("Subscribe HTTP " + subRes.status);
 
           setPushStatus("Subscribed & ready");
+          const btn = document.getElementById("enablePushBtn");
+          if (btn) btn.textContent = "Push Reminders Enabled";
           showToast("Push reminders enabled");
         } catch (err) {
           setPushStatus("Error: " + err.message);
-          showToast("Could not enable push");
+          showToast("Push error: " + err.message);
         }
       }
 
@@ -2619,7 +2709,7 @@
         const userId = syncConfig.personalKey || "kineta-default";
         try {
           if (task.reminderAt && !task.completed) {
-            await fetch(base + "/reminders", {
+            const res = await fetch(base + "/reminders", {
               method: "POST",
               headers: buildWorkerHeaders(true),
               body: JSON.stringify({
@@ -2629,21 +2719,19 @@
                 dueAt: Number(task.reminderAt)
               })
             });
+            if (!res.ok) {
+              setPushStatus("Reminder sync error: HTTP " + res.status);
+              showToast("Could not schedule push reminder");
+            }
           } else {
             await fetch(base + "/reminders?userId=" + encodeURIComponent(userId) + "&id=" + encodeURIComponent(task.id), {
               method: "DELETE",
               headers: buildWorkerHeaders(false)
             });
           }
-        } catch (e) {}
-      }
-
-      function formatForDateTimeLocal(ts) {
-        if (!ts) return "";
-        const d = new Date(Number(ts));
-        if (Number.isNaN(d.getTime())) return "";
-        const pad = (n) => String(n).padStart(2, "0");
-        return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+        } catch (e) {
+          setPushStatus("Reminder sync failed");
+        }
       }
 
       function renderWorkModeSettings() {
@@ -2749,7 +2837,13 @@
 
       function updateHeaderDate() {
         const el = document.getElementById("headerDate");
-        if (el) el.textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+        if (!el) return;
+        const now = new Date();
+        const weekday = now.toLocaleDateString(undefined, { weekday: "long" });
+        const monthDay = now.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+        el.innerHTML =
+          '<span class="header-date-line">' + weekday + '</span>' +
+          '<span class="header-date-subline">' + monthDay + '</span>';
       }
       function updateSelectionBar() {
         const bar = document.getElementById("selectionBar");
@@ -2809,14 +2903,12 @@
           }
         }
         if (!cancelled && d.moved && d.over) {
-          if (!confirmTaskDeletion || window.confirm("Delete this task?")) {
-            tasks = tasks.filter(function (t) { return t.id !== d.task.id; });
-            selectedTaskIds.delete(d.task.id);
-            saveTasks();
-            syncTaskReminderToWorker({ id: d.task.id, completed: true });
-            renderTasks();
-            showToast("Task deleted");
-          }
+          tasks = tasks.filter(function (t) { return t.id !== d.task.id; });
+          selectedTaskIds.delete(d.task.id);
+          saveTasks();
+          syncTaskReminderToWorker({ id: d.task.id, completed: true });
+          renderTasks();
+          showToast("Task deleted");
         }
       }
       function beginHandleDrag(e, task, card, handle) {
@@ -2824,7 +2916,7 @@
         e.preventDefault();
         const trash = document.createElement("div");
         trash.className = "task-trash-zone";
-        trash.textContent = "Delete";
+        trash.textContent = "🗑 Drop here to delete";
         document.body.appendChild(trash);
         const importantZone = document.createElement("div");
         importantZone.className = "task-important-zone";
@@ -2907,7 +2999,6 @@
         if (task.note) {
           const noteEl = document.createElement("div"); noteEl.className = "task-note"; noteEl.textContent = task.note; body.appendChild(noteEl);
         }
-
 
         body.addEventListener("click", function () {
           if (isSelectionMode) toggleTaskSelection(task.id); else openDetailDrawer(task.id);
@@ -3628,7 +3719,6 @@
       on("drawerCloseBtn", "click", function () { document.getElementById("detail-drawer").classList.add("is-hidden"); selectedTaskId = null; });
       on("detail-drawer", "click", function (e) { if (e.target === e.currentTarget) { e.currentTarget.classList.add("is-hidden"); selectedTaskId = null; } });
 
-      // Save edits on Task Details title & notes
       function resizeDrawerTitleInput(el) {
         if (!el) return;
         const prevHeight = el.style.height;
@@ -3663,7 +3753,6 @@
         renderTasks();
       });
 
-      // Due Date calendar popover controls
       on("drawerDueTrigger", "click", function (e) {
         e.stopPropagation();
         const pop = document.getElementById("drawerDuePopover");
@@ -3712,7 +3801,6 @@
         showToast("Due date cleared");
       });
 
-      // Remind Me custom dropdown controls
       on("drawerReminderTrigger", "click", function (e) {
         e.stopPropagation();
         const menu = document.getElementById("drawerReminderMenu");
@@ -3734,20 +3822,29 @@
           const trig = document.getElementById("drawerReminderTrigger");
           if (menu) menu.classList.add("is-hidden");
           if (trig) trig.setAttribute("aria-expanded", "false");
-          if (!t) return;
-          t.reminderOffset = val === "none" ? "none" : Number(val);
-          if (!t.dueAt && val !== "none") {
-            applyDueFromPicker(dueCalSelectedIso || todayIso());
-          } else {
-            t.reminderAt = computeReminderAtFromDue(t.dueAt, val);
+          if (t) {
+            t.reminderOffset = val === "none" ? "none" : Number(val);
+            t.reminderAt = computeReminderAtFromDue(t.dueAt, t.reminderOffset);
             saveTasks();
             syncTaskReminderToWorker(t);
+            showToast(val === "none" ? "Reminder cleared" : "Reminder updated");
           }
-          showToast("Reminder updated");
         });
       });
 
-      // Delete task & bulk selection actions
+      on("workModeEnabledInput", "change", function (e) { workSchedule.enabled = !!e.target.checked; saveWorkScheduleAndSync(); syncActiveModeArrays(); syncRoutinesToToday(); renderTasks(); renderRoutines(); });
+      on("workSchedStartInput", "change", function (e) { workSchedule.start = e.target.value || "09:00"; saveWorkScheduleAndSync(); syncActiveModeArrays(); syncRoutinesToToday(); renderTasks(); renderRoutines(); });
+      on("workSchedEndInput", "change", function (e) { workSchedule.end = e.target.value || "17:00"; saveWorkScheduleAndSync(); syncActiveModeArrays(); syncRoutinesToToday(); renderTasks(); renderRoutines(); });
+      document.querySelectorAll("#workDaysRow .day-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          const day = Number(chip.dataset.day);
+          const idx = workSchedule.days.indexOf(day);
+          if (idx >= 0) workSchedule.days.splice(idx, 1); else workSchedule.days.push(day);
+          saveWorkScheduleAndSync();
+          renderWorkModeSettings(); syncActiveModeArrays(); syncRoutinesToToday(); renderTasks(); renderRoutines();
+        });
+      });
+
       on("drawerDeleteTaskBtn", "click", function () {
         if (!selectedTaskId) return;
         const removedId = selectedTaskId;
@@ -3778,7 +3875,6 @@
         renderTasks();
       });
 
-      // Swipe right on #detail-drawer panel to dismiss the drawer
       (function initDetailDrawerSwipeClose() {
         const backdrop = document.getElementById("detail-drawer");
         const panel = backdrop ? backdrop.querySelector(".drawer-panel") : null;
@@ -3806,7 +3902,6 @@
           currentDx = 0;
         }
 
-        // Reset any leftover transform whenever the drawer is opened
         const observer = new MutationObserver(function () {
           if (!backdrop.classList.contains("is-hidden")) {
             resetPanelGesture();
@@ -3892,6 +3987,7 @@
           }
         });
       })();
+
       on("drawerRepeatTrigger", "click", function () {
         const menu = document.getElementById("drawerRepeatMenu");
         if (!menu) return;
@@ -4002,7 +4098,10 @@
       on("workModeManualBtn", "click", function () {
         clearTimeout(workPauseTimeout);
         manualWorkOverride = manualWorkOverride === null ? true : (manualWorkOverride ? false : null);
-        syncActiveModeArrays(); renderTasks(); renderRoutines();
+        syncActiveModeArrays();
+        syncRoutinesToToday();
+        renderTasks();
+        renderRoutines();
       });
       on("workModeGearBtn", "click", function () {
         const body = document.getElementById("workModeSettingsBody");
@@ -4053,7 +4152,7 @@
         reader.readAsText(file); e.target.value = "";
       });
       on("fullscreenBtn", "click", function () { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {}); else document.exitFullscreen().catch(function () {}); });
-      on("fullscreenTopBtn", "click", function () { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {}); else document.exitFullscreen().catch(function () {}); });
+      on("syncTopBtn", "click", function () { syncModeWithWorker(currentModePrefix(), true); });
       document.addEventListener("fullscreenchange", function () {
         const isFs = !!document.fullscreenElement;
         document.querySelectorAll(".fullscreen-expand-icon").forEach(function (el) { el.classList.toggle("is-hidden", isFs); });
@@ -4094,7 +4193,6 @@
         });
       });
 
-      // Enhance native time inputs with KINETA's frosted-glass time picker popover
       function enhanceTimeInput(inputId) {
         const input = document.getElementById(inputId);
         if (!input || input.dataset.enhanced === "1") return;
@@ -4201,12 +4299,56 @@
       });
       on("routineMonthDayTrigger", "click", function () { document.getElementById("miniCalendarPopover").classList.toggle("is-hidden"); });
       on("miniCalCloseBtn", "click", function () { document.getElementById("miniCalendarPopover").classList.add("is-hidden"); });
+      function syncRoutinesToToday() {
+        const now = new Date(), day = now.getDay(), iso = todayIso();
+        let added = false;
+        routines.forEach(function (r) {
+          const freq = r.freq || "daily";
+          let due = freq === "daily";
+          if (freq === "weekly") due = Array.isArray(r.weekdays) && r.weekdays.map(Number).includes(day);
+          if (freq === "monthly") due = Number(r.monthDay) === now.getDate();
+          if (freq === "yearly") due = Number(r.yearMonth) === now.getMonth() + 1 && Number(r.yearDay) === now.getDate();
+          if (!due || tasks.some(function (t) { return t.routineId === r.id && t.routineDate === iso; })) return;
+          tasks.unshift({ id: uid(), title: r.title || "Routine", note: r.note || "", completed: false,
+            important: false, workingOn: false, priority: "none", subtasks: [], routineId: r.id, routineDate: iso });
+          added = true;
+        });
+        if (added) { saveTasks(); renderTasks(); }
+        return added;
+      }
       on("routineForm", "submit", function (e) {
         e.preventDefault();
         const title = document.getElementById("routineTitleInput").value.trim(); if (!title) return;
-        routines.unshift({ id: uid(), title: title, note: document.getElementById("routineNoteInput").value.trim(), freq: document.getElementById("routineFreqSelect").value });
-        saveRoutines(); document.getElementById("routineTitleInput").value = ""; document.getElementById("routineNoteInput").value = "";
-        renderRoutines(); showToast("Routine saved");
+        const freq = document.getElementById("routineFreqSelect").value;
+        const weekdays = Array.from(document.querySelectorAll("#routineWeekdays .day-chip.is-active"), function (chip) { return Number(chip.dataset.day); });
+        if (freq === "weekly" && !weekdays.length) { showToast("Choose at least one weekday"); return; }
+        const monthLabel = document.getElementById("routineMonthDayLabel").textContent;
+        routines.unshift({ id: uid(), title: title, note: document.getElementById("routineNoteInput").value.trim(), freq: freq,
+          weekdays: weekdays, monthDay: Number((monthLabel.match(/\d+/) || [1])[0]),
+          yearMonth: Number(document.getElementById("routineYearMonthSelect").value) + 1,
+          yearDay: Number(document.getElementById("routineYearDayInput").value) || 1 });
+        saveRoutines();
+        const addedToday = syncRoutinesToToday();
+        renderRoutines();
+        document.getElementById("routineTitleInput").value = ""; document.getElementById("routineNoteInput").value = "";
+        showToast(addedToday ? "Routine saved & added to Today" : "Routine saved");
+      });
+
+      window.addEventListener("online", function () {
+        syncModeWithWorker(currentModePrefix(), false);
+      });
+
+      function dismissSplash() {
+        const s = document.getElementById("splash-screen");
+        if (!s || s.classList.contains("is-done")) return;
+        s.classList.add("is-done");
+        setTimeout(function () { s.remove(); }, 520);
+      }
+
+      window.addEventListener("message", function (e) {
+        if (e && e.data && e.data.type === "kineta:splashDone") {
+          dismissSplash();
+        }
       });
 
       loadState();
@@ -4215,31 +4357,15 @@
       renderSoundThemes();
       renderWorkModeSettings();
       renderSyncSettings();
+      refreshPushStatus();
       applyBackground(bgConfig);
       renderTasks();
-
-      setInterval(function () {
-        if (syncActiveModeArrays()) {
-          renderTasks(); renderRoutines();
-          syncModeWithWorker(currentModePrefix(), false);
-        }
-      }, 30000);
-
-      window.addEventListener("online", function () { syncModeWithWorker(currentModePrefix(), false); });
-      syncModeWithWorker(currentModePrefix(), false);
-
-      const splashEl = document.getElementById("splash-screen");
-      function dismissSplash() {
-        if (!splashEl || splashEl.classList.contains("is-done")) return;
-        splashEl.style.opacity = ""; splashEl.style.visibility = ""; splashEl.classList.add("is-done");
+      syncRoutinesToToday();
+      setInterval(function () { if (syncActiveModeArrays()) { renderTasks(); syncRoutinesToToday(); renderRoutines(); } else { syncRoutinesToToday(); } }, 30000);
+      if (syncConfig.workerUrl) {
+        setTimeout(function () { syncModeWithWorker(currentModePrefix(), false); }, 1100);
       }
-      if (splashEl) { splashEl.addEventListener("click", dismissSplash); setTimeout(dismissSplash, 1600); }
     })();
-  </script>
-  <script>
-    if (typeof navigator.serviceWorker !== "undefined" && (location.protocol === "https:" || location.protocol === "http:")) {
-      navigator.serviceWorker.register("sw.js").catch(function () {});
-    }
   </script>
 </body>
 </html>
